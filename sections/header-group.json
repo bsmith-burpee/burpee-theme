@@ -11,12 +11,50 @@
   "type": "header",
   "name": "t:general.header",
   "sections": {
+    "17607134952eb9cdeb": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_f4292c7_W6ECyx": {
+          "type": "ai_gen_block_f4292c7",
+          "settings": {
+            "logo_height": 40,
+            "logo_font_size": 24,
+            "home_label": "Home",
+            "all_products_label": "All Products",
+            "show_collections": true,
+            "collections_limit": 5,
+            "custom_link_1_label": "",
+            "custom_link_1_url": "",
+            "custom_link_2_label": "",
+            "custom_link_2_url": "",
+            "background_color": "#ffffff",
+            "text_color": "#333333",
+            "hover_color": "#000000",
+            "border_color": "#e5e5e5",
+            "border_width": 1,
+            "padding_vertical": 20,
+            "padding_horizontal": 20,
+            "link_font_size": 16,
+            "menu_spacing": 30
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_f4292c7_W6ECyx"
+      ],
+      "settings": {}
+    },
     "header": {
       "type": "header",
-      "settings": {}
+      "disabled": true,
+      "settings": {
+        "menu": ""
+      }
     }
   },
   "order": [
+    "17607134952eb9cdeb",
     "header"
-  ],
+  ]
 }
