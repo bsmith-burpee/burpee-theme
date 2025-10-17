@@ -1,6 +1,382 @@
+{% doc %}
+  @prompt
+    A basic navbar that can take you to all products
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-navbar-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding_vertical }}px {{ block.settings.padding_horizontal }}px;
+    border-bottom: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+  }
+
+  .ai-navbar-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ai-navbar-logo-{{ ai_gen_id }} {
+    flex-shrink: 0;
+  }
+
+  .ai-navbar-logo-link-{{ ai_gen_id }} {
+    display: block;
+    text-decoration: none;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.logo_font_size }}px;
+    font-weight: 600;
+  }
+
+  .ai-navbar-logo-image-{{ ai_gen_id }} {
+    display: block;
+    max-height: {{ block.settings.logo_height }}px;
+    width: auto;
+  }
+
+  .ai-navbar-menu-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.menu_spacing }}px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-navbar-link-{{ ai_gen_id }} {
+    text-decoration: none;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.link_font_size }}px;
+    transition: color 0.2s ease;
+  }
+
+  .ai-navbar-link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.hover_color }};
+  }
+
+  .ai-navbar-toggle-{{ ai_gen_id }} {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-navbar-toggle-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-navbar-menu-{{ ai_gen_id }} {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background-color: {{ block.settings.background_color }};
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 20px;
+      border-bottom: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+      z-index: 100;
+    }
+
+    .ai-navbar-menu-{{ ai_gen_id }}.active {
+      display: flex;
+    }
+
+    .ai-navbar-menu-item-{{ ai_gen_id }} {
+      padding: 12px 0;
+      border-bottom: 1px solid {{ block.settings.border_color }};
+    }
+
+    .ai-navbar-menu-item-{{ ai_gen_id }}:last-child {
+      border-bottom: none;
+    }
+
+    .ai-navbar-toggle-{{ ai_gen_id }} {
+      display: block;
+    }
+
+    .ai-navbar-{{ ai_gen_id }} {
+      position: relative;
+    }
+  }
+{% endstyle %}
+
+<navbar-component-{{ ai_gen_id }} class="ai-navbar-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-navbar-container-{{ ai_gen_id }}">
+    <div class="ai-navbar-logo-{{ ai_gen_id }}">
+      <a href="/" class="ai-navbar-logo-link-{{ ai_gen_id }}">
+        {% if block.settings.logo != blank %}
+          <img
+            src="{{ block.settings.logo | image_url: height: block.settings.logo_height }}"
+            alt="{{ shop.name }}"
+            class="ai-navbar-logo-image-{{ ai_gen_id }}"
+            loading="lazy"
+            height="{{ block.settings.logo_height }}"
+          >
+        {% else %}
+          {{ shop.name }}
+        {% endif %}
+      </a>
+    </div>
+
+    <button
+      class="ai-navbar-toggle-{{ ai_gen_id }}"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <nav>
+      <ul class="ai-navbar-menu-{{ ai_gen_id }}">
+        <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+          <a href="/" class="ai-navbar-link-{{ ai_gen_id }}">{{ block.settings.home_label }}</a>
+        </li>
+        <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+          <a href="/collections/all" class="ai-navbar-link-{{ ai_gen_id }}">{{ block.settings.all_products_label }}</a>
+        </li>
+        {% if block.settings.show_collections %}
+          {% for collection in collections limit: block.settings.collections_limit %}
+            <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+              <a href="{{ collection.url }}" class="ai-navbar-link-{{ ai_gen_id }}">{{ collection.title }}</a>
+            </li>
+          {% endfor %}
+        {% endif %}
+        {% if block.settings.custom_link_1_label != blank and block.settings.custom_link_1_url != blank %}
+          <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+            <a href="{{ block.settings.custom_link_1_url }}" class="ai-navbar-link-{{ ai_gen_id }}">{{ block.settings.custom_link_1_label }}</a>
+          </li>
+        {% endif %}
+        {% if block.settings.custom_link_2_label != blank and block.settings.custom_link_2_url != blank %}
+          <li class="ai-navbar-menu-item-{{ ai_gen_id }}">
+            <a href="{{ block.settings.custom_link_2_url }}" class="ai-navbar-link-{{ ai_gen_id }}">{{ block.settings.custom_link_2_label }}</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</navbar-component-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class NavbarComponent{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.toggle = this.querySelector('.ai-navbar-toggle-{{ ai_gen_id }}');
+        this.menu = this.querySelector('.ai-navbar-menu-{{ ai_gen_id }}');
+        
+        if (this.toggle && this.menu) {
+          this.toggle.addEventListener('click', () => this.toggleMenu());
+        }
+
+        document.addEventListener('click', (event) => {
+          if (!this.contains(event.target) && this.menu.classList.contains('active')) {
+            this.closeMenu();
+          }
+        });
+      }
+
+      toggleMenu() {
+        const isActive = this.menu.classList.toggle('active');
+        this.toggle.setAttribute('aria-expanded', isActive);
+      }
+
+      closeMenu() {
+        this.menu.classList.remove('active');
+        this.toggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    customElements.define('navbar-component-{{ ai_gen_id }}', NavbarComponent{{ ai_gen_id }});
+  })();
+</script>
+
 {% schema %}
- {
-   "name": "AI_Block",
-   "tag": "shopify-ai-generated-block"
- }
+{
+  "name": "Basic navbar",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo height",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "logo_font_size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Text logo size",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "text",
+      "id": "home_label",
+      "label": "Home link label",
+      "default": "Home"
+    },
+    {
+      "type": "text",
+      "id": "all_products_label",
+      "label": "All products link label",
+      "default": "All Products"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collections",
+      "label": "Show collections",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "collections_limit",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "label": "Number of collections",
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "custom_link_1_label",
+      "label": "Custom link 1 label"
+    },
+    {
+      "type": "url",
+      "id": "custom_link_1_url",
+      "label": "Custom link 1 URL"
+    },
+    {
+      "type": "text",
+      "id": "custom_link_2_label",
+      "label": "Custom link 2 label"
+    },
+    {
+      "type": "url",
+      "id": "custom_link_2_url",
+      "label": "Custom link 2 URL"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "hover_color",
+      "label": "Hover",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "link_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Link font size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "menu_spacing",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Menu spacing",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Basic navbar"
+    }
+  ]
+}
 {% endschema %}
