@@ -48,5 +48,12 @@
     "submit": "Search",
     "no_results_html": "No results found for {{ terms }}",
     "results_for_html": "{{ count }} results found for {{ terms }}"
+  },
+  "products": {
+    "add_to_cart": "Add to Cart",
+    "add_to_wishlist": "Add to Wish List",
+    "quantity": "Qty",
+    "sku": "Item Number",
+    "description": "Description"
   }
 }

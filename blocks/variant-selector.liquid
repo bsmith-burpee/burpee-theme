@@ -1,0 +1,180 @@
+{% doc %}
+  Renders a variant selector with radio buttons showing variant names and prices.
+
+  @example
+  {% content_for 'block', type: 'variant-selector', id: 'variant-selector' %}
+{% enddoc %}
+
+<div class="variant-selector" {{ block.shopify_attributes }}>
+  {% if block.settings.label %}
+    <label class="variant-selector__label">{{ block.settings.label }}</label>
+  {% endif %}
+
+  <div
+    class="variant-selector__options"
+    style="--gap: {{ block.settings.gap }}px; --columns-mobile: {{ block.settings.columns_mobile }}; --columns-desktop: {{ block.settings.columns_desktop }};"
+  >
+    {% for variant in product.variants %}
+      <label class="variant-option">
+        <input
+          type="radio"
+          name="id"
+          value="{{ variant.id }}"
+          {% if variant == product.selected_or_first_available_variant %}checked{% endif %}
+          {% unless variant.available %}disabled{% endunless %}
+          class="variant-option__input"
+        >
+        <span class="variant-option__content">
+          <span class="variant-option__radio"></span>
+          <span class="variant-option__title">{{ variant.title }}</span>
+          <span class="variant-option__price">{{ variant.price | money }}</span>
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .variant-selector {
+    margin-bottom: 1.5rem;
+  }
+
+  .variant-selector__label {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+    color: #000;
+  }
+
+  .variant-selector__options {
+    display: grid;
+    grid-template-columns: repeat(var(--columns-mobile), 1fr);
+    gap: var(--gap);
+  }
+
+  @media (min-width: 768px) {
+    .variant-selector__options {
+      grid-template-columns: repeat(var(--columns-desktop), 1fr);
+    }
+  }
+
+  .variant-option {
+    position: relative;
+    cursor: pointer;
+    display: block;
+  }
+
+  .variant-option__input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .variant-option__content {
+    max-width: 312px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 0.9rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    transition: all 0.2s ease;
+  }
+
+  .variant-option__input:checked + .variant-option__content {
+    background: #E0EFE8;
+    border-color: #046A38;
+  }
+
+  .variant-option__input:disabled + .variant-option__content {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .variant-option:hover .variant-option__content:not(.variant-option__input:disabled + .variant-option__content) {
+    border-color: #046A38;
+  }
+
+  .variant-option__radio {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #046A38;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s ease;
+    background-color: #E0EFE8;
+  }
+
+  .variant-option__input:checked + .variant-option__content .variant-option__radio {
+    background: #046A38;
+    border-color: #046A38;
+  }
+
+  .variant-option__title {
+    font-size: 1rem;
+    color: #000;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .variant-option__price {
+    font-size: 1rem;
+    color: #000;
+    font-weight: 500;
+    margin-left: auto;
+  }
+
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.variant_selector",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.label",
+      "default": "Choose an item:"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:labels.gap",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:labels.columns_desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.variant_selector"
+    }
+  ]
+}
+{% endschema %}

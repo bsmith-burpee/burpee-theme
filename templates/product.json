@@ -11,10 +11,106 @@
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "variant_selector": {
+          "type": "variant-selector",
+          "settings": {
+            "label": "Choose an item:",
+            "gap": 12,
+            "columns_mobile": "1",
+            "columns_desktop": 2
+          }
+        }
+      },
+      "block_order": [
+        "variant_selector"
+      ],
       "settings": {}
+    },
+    "key_attributes": {
+      "type": "key-attributes",
+      "settings": {
+        "heading": "Key Attributes",
+        "height_label": "Mature Height",
+        "spread_label": "Mature Spread",
+        "days_label": "Days to Maturity",
+        "sow_label": "Sow Method",
+        "light_label": "Light Requirement",
+        "gap": 24
+      }
+    },
+    "when_you_grow": {
+      "type": "when-you-grow",
+      "settings": {
+        "heading": "When You Grow",
+        "location_label": "PA",
+        "zip_code": "17552",
+        "last_frost_label": "Average Last Frost",
+        "last_frost_date": "May 05",
+        "first_frost_label": "Average First Frost",
+        "first_frost_date": "October 10",
+        "show_indoor": true,
+        "indoor_title": "From Seed Indoors",
+        "indoor_dates": "Transplant: April 14 - June 02",
+        "show_outdoor": true,
+        "outdoor_title": "From Seed Outdoors",
+        "outdoor_dates": "Fall Start: August 15 - September 19",
+        "show_plant": true,
+        "plant_title": "From Plant",
+        "plant_dates": "Spring: April 14 - June 02"
+      }
+    },
+    "garden_guide_tips": {
+      "type": "garden-guide-tips",
+      "blocks": {
+        "guide_1": {
+          "type": "link",
+          "settings": {
+            "text": "Growing Guide: Arugula",
+            "url": "",
+            "icon_type": "document"
+          }
+        },
+        "guide_2": {
+          "type": "link",
+          "settings": {
+            "text": "6 Health Benefits of Salad Greens",
+            "url": "",
+            "icon_type": "document"
+          }
+        },
+        "guide_3": {
+          "type": "link",
+          "settings": {
+            "text": "6 Health Benefits of Brassicas",
+            "url": "",
+            "icon_type": "document"
+          }
+        },
+        "guide_4": {
+          "type": "link",
+          "settings": {
+            "text": "More Arugula Care Tips",
+            "url": "",
+            "icon_type": "lightbulb"
+          }
+        }
+      },
+      "block_order": [
+        "guide_1",
+        "guide_2",
+        "guide_3",
+        "guide_4"
+      ],
+      "settings": {
+        "heading": "Burpee Garden Guide Tips"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "key_attributes",
+    "when_you_grow",
+    "garden_guide_tips"
   ]
 }

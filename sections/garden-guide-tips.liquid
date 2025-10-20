@@ -1,0 +1,162 @@
+{% comment %}
+  Displays Burpee Garden Guide Tips with links
+{% endcomment %}
+
+<div class="garden-guide-tips">
+  <h2 class="garden-guide-tips__heading">{{ section.settings.heading }}</h2>
+
+  <div class="garden-guide-tips__links">
+    {% for block in section.blocks %}
+      {% if block.type == 'link' %}
+        <a href="{{ block.settings.url }}" class="guide-link" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+          <div class="guide-link__icon">
+            {% if block.settings.icon_type == 'document' %}
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+            {% elsif block.settings.icon_type == 'lightbulb' %}
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18h6"/>
+                <path d="M10 22h4"/>
+                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+              </svg>
+            {% elsif block.settings.icon_type == 'book' %}
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            {% endif %}
+          </div>
+          <span class="guide-link__text">{{ block.settings.text }}</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .garden-guide-tips {
+    padding: 2rem 0;
+    margin: 2rem 0;
+  }
+
+  .garden-guide-tips__heading {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .garden-guide-tips__links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .guide-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #2e7d32;
+    transition: background-color 0.2s ease;
+  }
+
+  .guide-link:hover {
+    background-color: #f5f5f5;
+  }
+
+  .guide-link__icon {
+    color: #4caf50;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .guide-link__text {
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: underline;
+  }
+
+  .guide-link:hover .guide-link__text {
+    text-decoration: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Garden Guide Tips",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Burpee Garden Guide Tips"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Guide Link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Link text",
+          "default": "Growing Guide"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "URL"
+        },
+        {
+          "type": "select",
+          "id": "icon_type",
+          "label": "Icon type",
+          "options": [
+            { "value": "document", "label": "Document" },
+            { "value": "book", "label": "Book" },
+            { "value": "lightbulb", "label": "Lightbulb" }
+          ],
+          "default": "document"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Garden Guide Tips",
+      "blocks": [
+        {
+          "type": "link",
+          "settings": {
+            "text": "Growing Guide",
+            "icon_type": "document"
+          }
+        },
+        {
+          "type": "link",
+          "settings": {
+            "text": "Care Tips",
+            "icon_type": "lightbulb"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

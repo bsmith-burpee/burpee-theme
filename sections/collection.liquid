@@ -5,43 +5,462 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
-<h1>{{ collection.title }}</h1>
+<div class="collection-page">
+  <div class="collection-container">
+    {% if section.settings.show_filters %}
+      <aside class="collection-sidebar">
+        <h2 class="collection-sidebar__title">{{ section.settings.filter_title }}</h2>
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
+        {% comment %} Shop By Filter {% endcomment %}
+        {% if section.settings.show_shop_by %}
+          <div class="filter-group filter-group--pills">
+            <div class="filter-pills">
+              <a href="{{ collection.url }}" class="filter-pill {% unless collection.current_type or collection.current_vendor %}filter-pill--active{% endunless %}">
+                All
+              </a>
+              <a href="{{ collection.url }}?q=seed" class="filter-pill">
+                Seed
+              </a>
+              <a href="{{ collection.url }}?q=plant" class="filter-pill">
+                Plant
+              </a>
+            </div>
+          </div>
         {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
+
+        {% comment %} Category Filter {% endcomment %}
+        <div class="filter-group">
+          <button class="filter-group__header" type="button" aria-expanded="true">
+            <span>Category</span>
+            <svg class="filter-group__icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+          <div class="filter-group__content">
+            {% for tag in collection.all_tags %}
+              <label class="filter-checkbox">
+                <input type="checkbox" name="tag" value="{{ tag | handle }}">
+                <span class="filter-checkbox__label">{{ tag }}</span>
+                <span class="filter-checkbox__count">({{ collection.products | where: "tags", tag | size }})</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% comment %} Additional Filters {% endcomment %}
+        {% if section.settings.show_heirloom_filter %}
+          <div class="filter-group">
+            <button class="filter-group__header" type="button" aria-expanded="true">
+              <span>Heirloom</span>
+              <svg class="filter-group__icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </button>
+            <div class="filter-group__content">
+              <label class="filter-checkbox">
+                <input type="checkbox" name="heirloom" value="yes">
+                <span class="filter-checkbox__label">Yes</span>
+              </label>
+            </div>
+          </div>
+        {% endif %}
+      </aside>
+    {% endif %}
+
+    <div class="collection-main">
+      <div class="collection-header">
+        <h1 class="collection-header__title">{{ collection.title }}</h1>
+
+        <div class="collection-toolbar">
+          <div class="collection-toolbar__results">
+            {% paginate collection.products by section.settings.products_per_page %}
+              {{ paginate.current_offset | plus: 1 }}-{{ paginate.current_offset | plus: paginate.page_size | at_most: paginate.items }} of {{ paginate.items }} results
+            {% endpaginate %}
+          </div>
+
+          <div class="collection-toolbar__actions">
+            <select class="collection-sort">
+              <option value="manual">Position</option>
+              <option value="best-selling">Best selling</option>
+              <option value="title-ascending">Alphabetically, A-Z</option>
+              <option value="title-descending">Alphabetically, Z-A</option>
+              <option value="price-ascending">Price, low to high</option>
+              <option value="price-descending">Price, high to low</option>
+              <option value="created-ascending">Date, old to new</option>
+              <option value="created-descending">Date, new to old</option>
+            </select>
+
+            <div class="collection-view-toggle">
+              <button type="button" class="view-toggle view-toggle--active" data-view="grid">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="2" y="2" width="7" height="7" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="11" y="2" width="7" height="7" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="2" y="11" width="7" height="7" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="11" y="11" width="7" height="7" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
+              <button type="button" class="view-toggle" data-view="list">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="2" y="3" width="16" height="3" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="2" y="9" width="16" height="3" stroke="currentColor" stroke-width="1.5"/>
+                  <rect x="2" y="15" width="16" height="3" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    {% endfor %}
 
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
+      <div class="collection-products" data-products-per-row="{{ section.settings.products_per_row }}">
+        {% paginate collection.products by section.settings.products_per_page %}
+          {% for product in collection.products %}
+            {% render 'product-card', product: product, show_description: section.settings.show_product_description %}
+          {% endfor %}
+
+          <div class="collection-pagination">
+            {{ paginate | default_pagination }}
+          </div>
+        {% endpaginate %}
+      </div>
+    </div>
+  </div>
 </div>
 
 {% stylesheet %}
+  .collection-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .collection-container {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    .collection-container {
+      grid-template-columns: 1fr;
+    }
+
+    .collection-sidebar {
+      display: none;
+    }
+  }
+
+  /* Sidebar Styles */
+  .collection-sidebar {
+    padding-right: 1rem;
+  }
+
+  .collection-sidebar__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .filter-group {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 1rem;
+  }
+
+  .filter-group--pills {
+    border-bottom: none;
+  }
+
+  .filter-group__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0.5rem 0;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .filter-group__icon {
+    transition: transform 0.2s;
+  }
+
+  .filter-group__header[aria-expanded="false"] .filter-group__icon {
+    transform: rotate(-90deg);
+  }
+
+  .filter-group__content {
+    padding-top: 0.75rem;
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    padding: 0.5rem 1.25rem;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    background: #fff;
+    color: #333;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .filter-pill:hover {
+    border-color: #4caf50;
+  }
+
+  .filter-pill--active {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: white;
+  }
+
+  .filter-checkbox {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    cursor: pointer;
+    gap: 0.5rem;
+  }
+
+  .filter-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+
+  .filter-checkbox__label {
+    flex: 1;
+    font-size: 0.9rem;
+    color: #333;
+  }
+
+  .filter-checkbox__count {
+    font-size: 0.85rem;
+    color: #999;
+  }
+
+  /* Main Content Styles */
+  .collection-main {
+    min-width: 0;
+  }
+
+  .collection-header {
+    margin-bottom: 2rem;
+  }
+
+  .collection-header__title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .collection-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #e0e0e0;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .collection-toolbar__results {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .collection-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .collection-sort {
+    padding: 0.5rem 2rem 0.5rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .collection-view-toggle {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .view-toggle {
+    padding: 0.5rem;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.2s;
+  }
+
+  .view-toggle:hover {
+    border-color: #4caf50;
+    color: #4caf50;
+  }
+
+  .view-toggle--active {
+    border-color: #2e7d32;
+    color: #2e7d32;
+    background: #f0f9f0;
+  }
+
+  /* Product Grid */
   .collection-products {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .collection-products[data-products-per-row="3"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .collection-products[data-products-per-row="5"] {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  @media (max-width: 1024px) {
+    .collection-products {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .collection-products {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .collection-products {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .collection-pagination {
+    grid-column: 1 / -1;
+    margin-top: 2rem;
+    text-align: center;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', function() {
+    // Filter accordion functionality
+    const filterHeaders = document.querySelectorAll('.filter-group__header');
+
+    filterHeaders.forEach(header => {
+      header.addEventListener('click', function() {
+        const isExpanded = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', !isExpanded);
+
+        const content = this.nextElementSibling;
+        if (content && content.classList.contains('filter-group__content')) {
+          content.style.display = isExpanded ? 'none' : 'block';
+        }
+      });
+    });
+
+    // View toggle functionality
+    const viewToggles = document.querySelectorAll('.view-toggle');
+    const productsGrid = document.querySelector('.collection-products');
+
+    viewToggles.forEach(toggle => {
+      toggle.addEventListener('click', function() {
+        viewToggles.forEach(t => t.classList.remove('view-toggle--active'));
+        this.classList.add('view-toggle--active');
+
+        const view = this.getAttribute('data-view');
+        if (productsGrid) {
+          productsGrid.setAttribute('data-view', view);
+        }
+      });
+    });
+
+    // Sort functionality
+    const sortSelect = document.querySelector('.collection-sort');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function() {
+        const url = new URL(window.location);
+        url.searchParams.set('sort_by', this.value);
+        window.location = url.toString();
+      });
+    }
+  });
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.collection",
-  "settings": []
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_filters",
+      "label": "Show filters",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "filter_title",
+      "label": "Filter title",
+      "default": "Shop By"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shop_by",
+      "label": "Show seed/plant filter",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heirloom_filter",
+      "label": "Show heirloom filter",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_per_row",
+      "label": "Products per row",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 12,
+      "max": 48,
+      "step": 12,
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_description",
+      "label": "Show product descriptions",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

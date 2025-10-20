@@ -5,45 +5,306 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/product
 {% endcomment %}
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
+<div class="product-page">
+  <div class="product-main">
+    <div class="product-images">
+      {% if product.images.size > 0 %}
+        <div class="product-images__main">
+          {{ product.featured_image | image_url: width: 800 | image_tag: class: 'product-image--featured' }}
+        </div>
+        {% if product.images.size > 1 %}
+          <div class="product-images__thumbnails">
+            {% for image in product.images %}
+              <div class="product-thumbnail">
+                {{ image | image_url: width: 150 | image_tag }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="product-info">
+      <h1 class="product-info__title">{{ product.title }}</h1>
+      <div class="product-info__details">
+      {% form 'product', product %}
+        {% assign current_variant = product.selected_or_first_available_variant %}
+
+        {% content_for 'blocks' %}
+
+        <div class="product-form__actions">
+          <div class="product-form__quantity">
+            <label for="quantity">{{ 'products.quantity' | t }}:</label>
+            <div class="quantity-selector">
+              <button type="button" class="quantity-selector__button quantity-selector__minus" aria-label="Decrease quantity">−</button>
+              <input type="number" id="quantity" name="quantity" min="1" value="1" class="quantity-selector__input">
+              <button type="button" class="quantity-selector__button quantity-selector__plus" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <button type="submit" class="product-form__submit">
+            {{ 'products.add_to_cart' | t }}
+          </button>
+
+          <button type="button" class="product-form__wishlist">
+            {{ 'products.add_to_wishlist' | t }}
+          </button>
+        </div>
+
+        {% if current_variant.sku %}
+          <p class="product-info__sku">{{ 'products.sku' | t }}: {{ current_variant.sku }}</p>
+        {% endif %}
+      {% endform %}
+      </div>
+
+      {% if product.description != blank %}
+        <div class="product-info__description">
+          <h3>{{ 'products.description' | t }}</h3>
+          {{ product.description }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
 </div>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+{% stylesheet %}
+  .product-page {
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+  .product-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+  @media (max-width: 768px) {
+    .product-main {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
 
-    <input type="text" name="quantity" min="1" value="1">
+  .product-images__main {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+  .product-images__main img {
+    width: 100%;
+    height: auto;
+  }
+
+  .product-images__thumbnails {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .product-thumbnail {
+    width: 80px;
+    height: 80px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .product-thumbnail:hover {
+    border-color: #046A38;
+  }
+
+  .product-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-info__title {
+    font-size: 2rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #333;
+  }
+
+  .product-info__vendor {
+    font-size: 0.95rem;
+    color: #666;
+    margin-bottom: 1.5rem;
+  }
+
+  .product-form__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .product-info__details {
+    margin-top: 2.5rem;
+    padding: 1.5rem 1rem;
+    border-radius: 0.5rem;
+    background-color: #F3F4F6;
+  }
+
+  .product-form__quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .product-form__quantity label {
+    font-weight: 500;
+    font-size: 1rem;
+  }
+
+  .quantity-selector {
+    display: flex;
+    align-items: center;
+    border: 1px solid #000;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    width: fit-content;
+    height: 46px;
+    max-width: 128px;
+  }
+
+  .quantity-selector__button {
+    height: 100%;
+    background: white;
+    border: none;
+    padding: 0rem 0.8rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+    cursor: pointer;
+    color: #000;
+    transition: background 0.2s;
+    line-height: 1;
+  }
+
+  .quantity-selector__button:hover {
+    background: #f5f5f5;
+  }
+
+  .quantity-selector__button:active {
+    background: #e8e8e8;
+  }
+
+  .quantity-selector__minus {
+    border-right: 1px solid #333;
+  }
+
+  .quantity-selector__plus {
+    border-left: 1px solid #333;
+  }
+
+  .quantity-selector__input {
+    height: 100%;
+    width: 40px;
+    padding: 0rem 0.3rem;
+    border: none;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 500;
+    -moz-appearance: textfield;
+  }
+
+  .quantity-selector__input::-webkit-outer-spin-button,
+  .quantity-selector__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .product-form__submit {
+    padding: 0.75rem 2rem;
+    background: #046A38;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .product-form__submit:hover {
+    background: #046A38;
+  }
+
+  .product-form__wishlist {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #046A38;
+    border: 2px solid #046A38;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .product-form__wishlist:hover {
+    background: #046A38;
+    color: white;
+  }
+
+  .product-info__sku {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 1rem;
+  }
+
+  .product-info__description {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  .product-info__description h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  .product-info__description p {
+    line-height: 1.6;
+    color: #555;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', function() {
+    const quantityInput = document.querySelector('.quantity-selector__input');
+    const minusButton = document.querySelector('.quantity-selector__minus');
+    const plusButton = document.querySelector('.quantity-selector__plus');
+
+    if (minusButton && plusButton && quantityInput) {
+      minusButton.addEventListener('click', function() {
+        const currentValue = parseInt(quantityInput.value) || 1;
+        if (currentValue > 1) {
+          quantityInput.value = currentValue - 1;
+        }
+      });
+
+      plusButton.addEventListener('click', function() {
+        const currentValue = parseInt(quantityInput.value) || 1;
+        quantityInput.value = currentValue + 1;
+      });
+    }
+  });
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.product",
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
   "settings": [],
   "disabled_on": {
     "groups": ["header", "footer"]

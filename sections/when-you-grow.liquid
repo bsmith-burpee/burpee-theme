@@ -1,0 +1,288 @@
+{% comment %}
+  Displays location-based growing information
+{% endcomment %}
+
+<div class="when-you-grow">
+  <h2 class="when-you-grow__heading">{{ section.settings.heading }}</h2>
+
+  <div class="when-you-grow__container">
+    <div class="when-you-grow__location-info">
+      <div class="location-item">
+        <div class="location-item__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div class="location-item__content">
+          <div class="location-item__label">{{ section.settings.location_label }}</div>
+          <div class="location-item__value">{{ section.settings.zip_code }}</div>
+        </div>
+      </div>
+
+      <div class="location-item">
+        <div class="location-item__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+          </svg>
+        </div>
+        <div class="location-item__content">
+          <div class="location-item__label">{{ section.settings.last_frost_label }}</div>
+          <div class="location-item__value">{{ section.settings.last_frost_date }}</div>
+        </div>
+      </div>
+
+      <div class="location-item">
+        <div class="location-item__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/>
+            <line x1="8" y1="16" x2="8.01" y2="16"/>
+            <line x1="8" y1="20" x2="8.01" y2="20"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+            <line x1="12" y1="22" x2="12.01" y2="22"/>
+            <line x1="16" y1="16" x2="16.01" y2="16"/>
+            <line x1="16" y1="20" x2="16.01" y2="20"/>
+          </svg>
+        </div>
+        <div class="location-item__content">
+          <div class="location-item__label">{{ section.settings.first_frost_label }}</div>
+          <div class="location-item__value">{{ section.settings.first_frost_date }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="when-you-grow__planting-times">
+      {% if section.settings.show_indoor %}
+        <div class="planting-method">
+          <h3 class="planting-method__title">{{ section.settings.indoor_title }}</h3>
+          <p class="planting-method__dates">{{ section.settings.indoor_dates }}</p>
+        </div>
+      {% endif %}
+
+      {% if section.settings.show_outdoor %}
+        <div class="planting-method">
+          <h3 class="planting-method__title">{{ section.settings.outdoor_title }}</h3>
+          <p class="planting-method__dates">{{ section.settings.outdoor_dates }}</p>
+        </div>
+      {% endif %}
+
+      {% if section.settings.show_plant %}
+        <div class="planting-method">
+          <h3 class="planting-method__title">{{ section.settings.plant_title }}</h3>
+          <p class="planting-method__dates">{{ section.settings.plant_dates }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .when-you-grow {
+    padding: 2rem 0;
+    border-bottom: 1px solid #e0e0e0;
+    margin: 2rem 0;
+  }
+
+  .when-you-grow__heading {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .when-you-grow__container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+
+  @media (max-width: 767px) {
+    .when-you-grow__container {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  .when-you-grow__location-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .location-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .location-item__icon {
+    color: #4caf50;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .location-item__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .location-item__label {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .location-item__value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .when-you-grow__planting-times {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .planting-method__title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+  }
+
+  .planting-method__dates {
+    font-size: 0.95rem;
+    color: #666;
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "When You Grow",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "When You Grow"
+    },
+    {
+      "type": "header",
+      "content": "Location Information"
+    },
+    {
+      "type": "text",
+      "id": "location_label",
+      "label": "Location label",
+      "default": "PA"
+    },
+    {
+      "type": "text",
+      "id": "zip_code",
+      "label": "ZIP code",
+      "default": "17552"
+    },
+    {
+      "type": "text",
+      "id": "last_frost_label",
+      "label": "Last frost label",
+      "default": "Average Last Frost"
+    },
+    {
+      "type": "text",
+      "id": "last_frost_date",
+      "label": "Last frost date",
+      "default": "May 05"
+    },
+    {
+      "type": "text",
+      "id": "first_frost_label",
+      "label": "First frost label",
+      "default": "Average First Frost"
+    },
+    {
+      "type": "text",
+      "id": "first_frost_date",
+      "label": "First frost date",
+      "default": "October 10"
+    },
+    {
+      "type": "header",
+      "content": "From Seed Indoors"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_indoor",
+      "label": "Show indoor planting",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "indoor_title",
+      "label": "Title",
+      "default": "From Seed Indoors"
+    },
+    {
+      "type": "textarea",
+      "id": "indoor_dates",
+      "label": "Dates",
+      "default": "Transplant: April 14 - June 02"
+    },
+    {
+      "type": "header",
+      "content": "From Seed Outdoors"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_outdoor",
+      "label": "Show outdoor planting",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "outdoor_title",
+      "label": "Title",
+      "default": "From Seed Outdoors"
+    },
+    {
+      "type": "textarea",
+      "id": "outdoor_dates",
+      "label": "Dates",
+      "default": "Fall Start: August 15 - September 19"
+    },
+    {
+      "type": "header",
+      "content": "From Plant"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_plant",
+      "label": "Show plant planting",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "plant_title",
+      "label": "Title",
+      "default": "From Plant"
+    },
+    {
+      "type": "textarea",
+      "id": "plant_dates",
+      "label": "Dates",
+      "default": "Spring: April 14 - June 02"
+    }
+  ],
+  "presets": [
+    {
+      "name": "When You Grow"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

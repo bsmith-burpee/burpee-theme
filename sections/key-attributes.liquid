@@ -1,0 +1,214 @@
+{% comment %}
+  Displays key product attributes with icons from metafields
+{% endcomment %}
+
+<div class="key-attributes" style="--gap: {{ section.settings.gap }}px;">
+  <h2 class="key-attributes__heading">{{ section.settings.heading }}</h2>
+
+  <div class="key-attributes__grid">
+    {% if product.metafields.custom.mature_height %}
+      <div class="key-attribute">
+        <div class="key-attribute__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20v-16m0 0l-4 4m4-4l4 4M8 12h8"/>
+          </svg>
+        </div>
+        <div class="key-attribute__content">
+          <div class="key-attribute__label">{{ section.settings.height_label }}</div>
+          <div class="key-attribute__value">{{ product.metafields.custom.mature_height }}</div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if product.metafields.custom.mature_spread %}
+      <div class="key-attribute">
+        <div class="key-attribute__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 12H4m16 0l-4-4m4 4l-4 4M4 12l4-4m-4 4l4 4"/>
+          </svg>
+        </div>
+        <div class="key-attribute__content">
+          <div class="key-attribute__label">{{ section.settings.spread_label }}</div>
+          <div class="key-attribute__value">{{ product.metafields.custom.mature_spread }}</div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if product.metafields.custom.days_to_maturity %}
+      <div class="key-attribute">
+        <div class="key-attribute__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <div class="key-attribute__content">
+          <div class="key-attribute__label">{{ section.settings.days_label }}</div>
+          <div class="key-attribute__value">{{ product.metafields.custom.days_to_maturity }}</div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if product.metafields.custom.sow_method %}
+      <div class="key-attribute">
+        <div class="key-attribute__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 7l-5-5-5 5M8 16c0 2 2 4 4 4s4-2 4-4"/>
+          </svg>
+        </div>
+        <div class="key-attribute__content">
+          <div class="key-attribute__label">{{ section.settings.sow_label }}</div>
+          <div class="key-attribute__value">{{ product.metafields.custom.sow_method }}</div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if product.metafields.custom.sun %}
+      <div class="key-attribute">
+        <div class="key-attribute__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </div>
+        <div class="key-attribute__content">
+          <div class="key-attribute__label">{{ section.settings.light_label }}</div>
+          <div class="key-attribute__value">{{ product.metafields.custom.sun }}</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .key-attributes {
+    padding: 2rem 0;
+    border-top: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
+    margin: 2rem 0;
+  }
+
+  .key-attributes__heading {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .key-attributes__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--gap);
+  }
+
+  .key-attribute {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .key-attribute__icon {
+    color: #4caf50;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .key-attribute__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .key-attribute__label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .key-attribute__value {
+    font-size: 1rem;
+    color: #666;
+  }
+
+  @media (max-width: 767px) {
+    .key-attributes__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.key_attributes",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Key Attributes"
+    },
+    {
+      "type": "text",
+      "id": "height_label",
+      "label": "Height label",
+      "default": "Mature Height"
+    },
+    {
+      "type": "text",
+      "id": "spread_label",
+      "label": "Spread label",
+      "default": "Mature Spread"
+    },
+    {
+      "type": "text",
+      "id": "days_label",
+      "label": "Days to maturity label",
+      "default": "Days to Maturity"
+    },
+    {
+      "type": "text",
+      "id": "sow_label",
+      "label": "Sow method label",
+      "default": "Sow Method"
+    },
+    {
+      "type": "text",
+      "id": "light_label",
+      "label": "Light requirement label",
+      "default": "Light Requirement"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:labels.gap",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.key_attributes"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

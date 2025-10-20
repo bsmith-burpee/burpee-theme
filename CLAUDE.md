@@ -1,9 +1,3 @@
-#Githiub
-
-ONLY use the GitHub CLI when running Git commands. Do NOT use "git", only "gh".
-
-#Liquid
-
 🚨 MANDATORY: YOU MUST CALL "learn_shopify_api" ONCE WHEN WORKING WITH LIQUID THEMES.
 
 ## Theme Architecture
